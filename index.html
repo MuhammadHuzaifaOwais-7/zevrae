@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZÈVRAE — Wear Power.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Poppins:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-primary: #0B0B0B;
+  --bg-secondary: #111111;
+  --bg-tertiary: #1A1A1A;
+  --text-primary: #FFFFFF;
+  --text-muted: #888888;
+  --text-subtle: #555555;
+  --accent: #D4AF37;
+  --accent-dim: #9A7D20;
+  --accent-glow: rgba(212,175,55,0.2);
+  --border: rgba(255,255,255,0.07);
+  --border-accent: rgba(212,175,55,0.3);
+  --font-head: 'Playfair Display', serif;
+  --font-body: 'Poppins', sans-serif;
+  --trans: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --trans-fast: all 0.2s ease;
+}
+
+html { scroll-behavior: smooth; overflow-x: hidden; }
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.7;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ===== CUSTOM CURSOR ===== */
+#cursor {
+  width: 12px; height: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+  mix-blend-mode: normal;
+}
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(212,175,55,0.5);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%, -50%);
+  transition: left 0.08s ease, top 0.08s ease, width 0.3s ease, height 0.3s ease;
+}
+body:hover #cursor { opacity: 1; }
+a, button, .product-card, [data-hover] { cursor: none; }
+
+/* ===== LOADING SCREEN ===== */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 99997;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+.loader-brand {
+  font-family: var(--font-head);
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.1em;
+  animation: loaderPulse 2s ease-in-out infinite;
+}
+.loader-bar-wrap {
+  width: 200px;
+  height: 1px;
+  background: var(--bg-tertiary);
+  margin-top: 2rem;
+  overflow: hidden;
+}
+.loader-bar {
+  height: 100%;
+  background: var(--accent);
+  animation: loaderFill 2s ease-in-out forwards;
+}
+.loader-pct {
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: var(--text-muted);
+  margin-top: 0.8rem;
+  font-family: var(--font-body);
+}
+@keyframes loaderPulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+@keyframes loaderFill { from{width:0} to{width:100%} }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+/* ===== NAVIGATION ===== */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 4rem;
+  transition: var(--trans);
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(11,11,11,0.96);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: var(--font-head);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; align-items: center; gap: 2.5rem; }
+.nav-links a {
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: var(--trans-fast);
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+.nav-links a:hover { color: var(--text-primary); }
+.nav-links a:hover::after { width: 100%; }
+.nav-actions { display: flex; align-items: center; gap: 1.5rem; }
+.nav-cart-btn {
+  position: relative;
+  background: none;
+  border: 1px solid var(--border-accent);
+  color: var(--accent);
+  padding: 0.5rem 1.2rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: var(--trans);
+}
+.nav-cart-btn:hover { background: var(--accent); color: #000; }
+.cart-count {
+  position: absolute;
+  top: -8px; right: -8px;
+  background: var(--accent);
+  color: #000;
+  font-size: 0.6rem;
+  font-weight: 600;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+.hamburger span { display: block; width: 24px; height: 1px; background: var(--text-primary); transition: var(--trans); }
+
+/* ===== PAGE SYSTEM ===== */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ===== HERO SECTION ===== */
+#home { display: none; }
+#home.active { display: block; }
+.hero {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 20% 50%, rgba(212,175,55,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(212,175,55,0.04) 0%, transparent 40%),
+    linear-gradient(180deg, #000 0%, #0B0B0B 50%, #0d0d0d 100%);
+}
+.hero-grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(212,175,55,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212,175,55,0.03) 1px, transparent 1px);
+  background-size: 80px 80px;
+  animation: gridMove 20s linear infinite;
+}
+@keyframes gridMove { from{transform:translateY(0)} to{transform:translateY(80px)} }
+.hero-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 900px;
+  padding: 0 2rem;
+}
+.hero-eyebrow {
+  font-size: 0.65rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 1s ease 0.5s forwards;
+}
+.hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(5rem, 15vw, 13rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  opacity: 0;
+  transform: translateY(40px);
+  animation: fadeUp 1.2s ease 0.8s forwards;
+}
+.hero-title .accent-char { color: var(--accent); }
+.hero-tagline {
+  font-size: clamp(0.8rem, 1.5vw, 1rem);
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 2rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 1.2s forwards;
+}
+.hero-btns {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  margin-top: 3rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 1.5s forwards;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  padding: 1rem 2.5rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: var(--trans);
+  text-decoration: none;
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transform: translateX(-101%);
+  transition: transform 0.4s ease;
+}
+.btn-primary:hover { color: var(--accent); }
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary span { position: relative; z-index: 1; }
+.btn-ghost {
+  background: none;
+  color: var(--text-primary);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 1rem 2.5rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: var(--trans);
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.hero-scroll {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 2s forwards;
+}
+.hero-scroll span {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.scroll-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  animation: scrollAnim 2s ease-in-out infinite;
+}
+@keyframes scrollAnim { 0%,100%{transform:scaleY(1);opacity:1} 50%{transform:scaleY(0.5);opacity:0.5} }
+@keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+
+/* ===== SECTION COMMONS ===== */
+section { padding: 7rem 4rem; }
+.section-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  display: block;
+}
+.section-title {
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+/* ===== FEATURED COLLECTION ===== */
+.featured { background: var(--bg-primary); }
+.featured-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 4rem; flex-wrap: wrap; gap: 1rem; }
+.view-all {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 2px;
+  transition: var(--trans-fast);
+}
+.view-all:hover { color: var(--text-primary); border-color: var(--text-primary); }
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+.product-card {
+  position: relative;
+  background: var(--bg-secondary);
+  overflow: hidden;
+  group: true;
+  transition: var(--trans);
+}
+.product-card:hover { transform: translateY(-4px); }
+.product-img-wrap {
+  position: relative;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background: var(--bg-tertiary);
+}
+.product-img-placeholder {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-size: 3rem;
+  color: var(--text-subtle);
+  transition: transform 0.6s ease;
+  position: relative;
+  overflow: hidden;
+}
+.product-card:hover .product-img-placeholder { transform: scale(1.06); }
+.product-badge {
+  position: absolute;
+  top: 1rem; left: 1rem;
+  background: var(--accent);
+  color: #000;
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.6rem;
+  z-index: 2;
+}
+.product-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.product-card:hover .product-overlay { opacity: 1; }
+.quick-view-btn {
+  background: var(--text-primary);
+  color: #000;
+  border: none;
+  padding: 0.7rem 1.5rem;
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: var(--trans-fast);
+}
+.quick-view-btn:hover { background: var(--accent); }
+.product-info { padding: 1.2rem 1rem; }
+.product-name {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.product-price { font-size: 0.8rem; color: var(--accent); letter-spacing: 0.05em; }
+.product-sizes {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+.size-dot {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.4rem;
+  cursor: none;
+  transition: var(--trans-fast);
+}
+.size-dot:hover, .size-dot.active { border-color: var(--accent); color: var(--accent); }
+.add-cart-btn {
+  width: 100%;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0.8rem;
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: none;
+  margin-top: 0.8rem;
+  transition: var(--trans);
+}
+.add-cart-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(212,175,55,0.05); }
+
+/* ===== PRODUCT AESTHETICS SVG ===== */
+.prod-art {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ===== LIMITED DROP ===== */
+.drop-section {
+  background: var(--bg-tertiary);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  overflow: hidden;
+}
+.drop-visual {
+  position: relative;
+  background: #0d0d0d;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.drop-art {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drop-glow {
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212,175,55,0.12) 0%, transparent 70%);
+  animation: glowPulse 4s ease-in-out infinite;
+}
+@keyframes glowPulse { 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.2);opacity:1} }
+.drop-content { padding: 5rem; display: flex; flex-direction: column; justify-content: center; }
+.drop-tag {
+  display: inline-block;
+  background: var(--accent);
+  color: #000;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  padding: 0.4rem 1rem;
+  margin-bottom: 2rem;
+  width: fit-content;
+}
+.drop-title {
+  font-family: var(--font-head);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+.drop-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.8; margin-bottom: 2rem; max-width: 400px; }
+.stock-bar {
+  margin-bottom: 2rem;
+}
+.stock-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+.stock-track {
+  height: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+.stock-fill { height: 100%; background: var(--accent); width: 23%; }
+.countdown {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.count-box { text-align: center; }
+.count-num {
+  font-family: var(--font-head);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  display: block;
+  line-height: 1;
+}
+.count-label { font-size: 0.55rem; letter-spacing: 0.2em; color: var(--text-muted); text-transform: uppercase; margin-top: 0.3rem; }
+.count-sep { font-family: var(--font-head); font-size: 2rem; color: var(--text-subtle); align-self: flex-start; padding-top: 0.3rem; }
+
+/* ===== BRAND STORY ===== */
+.brand-story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-height: 600px;
+}
+.story-visual {
+  background: var(--bg-secondary);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 500px;
+}
+.story-art {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  inset: 0;
+}
+.story-content {
+  padding: 6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--bg-primary);
+}
+.story-quote {
+  font-family: var(--font-head);
+  font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin-bottom: 2.5rem;
+  border-left: 2px solid var(--accent);
+  padding-left: 2rem;
+}
+.story-detail { font-size: 0.8rem; color: var(--text-muted); line-height: 1.9; }
+
+/* ===== LOOKBOOK ===== */
+.lookbook { background: var(--bg-secondary); }
+.lookbook-header { text-align: center; margin-bottom: 3rem; }
+.lookbook-tag { font-size: 1.2rem; color: var(--accent); font-family: var(--font-head); font-style: italic; }
+.lookbook-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto auto;
+  gap: 1rem;
+}
+.lookbook-item {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-tertiary);
+  cursor: none;
+}
+.lookbook-item:first-child { grid-row: span 2; }
+.lookbook-item:nth-child(4) { grid-column: span 2; }
+.lookbook-img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.6s ease;
+}
+.lookbook-item:first-child .lookbook-img { aspect-ratio: 3/7; }
+.lookbook-item:nth-child(4) .lookbook-img { aspect-ratio: 16/9; }
+.lookbook-item:hover .lookbook-img { transform: scale(1.05); }
+.lookbook-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lookbook-item:hover .lookbook-overlay { opacity: 1; }
+.lookbook-hashtag { font-size: 0.8rem; letter-spacing: 0.2em; color: var(--accent); font-style: italic; }
+
+/* ===== NEWSLETTER ===== */
+.newsletter {
+  text-align: center;
+  background: var(--bg-primary);
+  position: relative;
+  overflow: hidden;
+}
+.newsletter::before {
+  content: 'ZÈVRAE';
+  position: absolute;
+  font-family: var(--font-head);
+  font-size: 20vw;
+  font-weight: 700;
+  color: rgba(255,255,255,0.015);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.newsletter-form {
+  display: flex;
+  max-width: 500px;
+  margin: 2.5rem auto 0;
+  border: 1px solid var(--border-accent);
+}
+.newsletter-input {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 1rem 1.5rem;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  outline: none;
+}
+.newsletter-input::placeholder { color: var(--text-subtle); }
+.newsletter-submit {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  padding: 1rem 2rem;
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: none;
+  font-weight: 500;
+  transition: var(--trans-fast);
+}
+.newsletter-submit:hover { background: #fff; }
+
+/* ===== DRONE DELIVERY SECTION ===== */
+.drone-section {
+  background: var(--bg-secondary);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding: 7rem 4rem;
+}
+.drone-section-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+}
+.drone-btn-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+}
+
+/* ── CHECKOUT BUTTON WIDGET ── */
+.demo {
+  position: relative;
+  width: 300px;
+  height: 64px;
+  padding-left: 70px;
+  padding-right: 15px;
+  border-radius: 10px;
+  background: #D4AF37;
+  transition: background-color 1s;
+  cursor: none;
+  user-select: none;
+}
+.demo:before,
+.demo:after {
+  content: '';
+  position: absolute;
+  left: 5%;
+  bottom: 100%;
+  width: 14%;
+  height: 6px;
+  background: #b8922a;
+  transform: scaleX(0);
+  transform-origin: 0 100%;
+}
+.demo:after {
+  left: 19%;
+  width: 66%;
+}
+.demo.s--processing {
+  background-color: #53e2c2;
+  transition-delay: 5.4s;
+}
+.demo.s--processing:before {
+  transform: scaleX(1);
+  background-color: #36d09d;
+  transition: transform 0.6s 1.6s, background-color 1s 5.4s;
+}
+.demo.s--processing:after {
+  transform: scaleX(1);
+  background-color: #36d09d;
+  transition: transform 1.3s 2.4s, background-color 1s 5.4s;
+}
+.demo.s--reverting {
+  background-color: #D4AF37;
+  transition: background-color 0.5s 0.96s;
+}
+.demo.s--reverting:before,
+.demo.s--reverting:after {
+  opacity: 0;
+}
+.demo svg {
+  overflow: visible;
+  fill: none;
+  stroke-linejoin: round;
+}
+
+/* revert line */
+.demo__revert-line {
+  position: absolute;
+  left: 5%;
+  bottom: 100%;
+  width: 80%;
+  height: 6px;
+  background: #53e2c2;
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+.demo.s--reverting .demo__revert-line {
+  opacity: 1;
+  transform: scaleX(0);
+  transition: transform 0.864s;
+}
+
+/* drone containers */
+.demo__drone-cont {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+}
+.demo__drone-cont--takeoff {
+  z-index: -1;
+  opacity: 0;
+}
+.demo.s--processing .demo__drone-cont--takeoff {
+  opacity: 1;
+  transform: translateY(-70px);
+  transition: transform 0.8s, opacity 0.2s;
+  transition-delay: 1.6s;
+}
+.demo.s--processing .demo__drone-cont--shift-x {
+  transition: transform 1.3s 2.4s;
+  transform: translateX(229px);
+}
+.demo.s--processing .demo__drone-cont--landing {
+  transform: translateY(24px);
+  transition: transform 0.3s 3.7s;
+}
+
+/* drone SVG */
+.demo__drone {
+  position: absolute;
+  left: 16px;
+  top: -12px;
+  width: 68px;
+  height: 56px;
+  stroke: #000;
+  stroke-width: 2px;
+  fill: none;
+}
+@keyframes droneTilt {
+  8%, 24%   { transform: rotate(0); }
+  35%, 70%  { transform: rotate(8deg); }
+  85%       { transform: rotate(-4deg); }
+  95%, 100% { transform: rotate(0); }
+}
+.demo.s--processing .demo__drone {
+  transform-origin: 50% 100%;
+  animation: droneTilt 2.7s 1.6s;
+}
+
+/* drone leaving group */
+.demo.s--processing .demo__drone-leaving {
+  transform: translate(150px, -150px) rotate(20deg) scale(0.3);
+  opacity: 0;
+  transition: transform 1.1s 4s, opacity 0.55s 4.55s;
+}
+
+/* drone arms */
+.demo__drone-arm {
+  --rotation: 0deg;
+  transform-origin: 68px 56px;
+  transform: rotate(var(--rotation));
+}
+.demo__drone-arm--2 {
+  transform: scaleX(-1) rotate(var(--rotation));
+}
+.demo.s--processing .demo__drone-arm {
+  --rotation: 25deg;
+  transition: transform 0.3s 3.9s;
+}
+
+/* drone colors */
+.demo__drone-green { fill: #D4AF37; }
+.demo.s--processing .demo__drone-green {
+  fill: #53e2c2;
+  transition: fill 1s 5.4s;
+}
+.demo__drone-yellow { fill: #ecb400; }
+
+/* drone package */
+.demo__drone-package { stroke-width: 4px; }
+@keyframes revertPkg {
+  40%, 45% { transform: translateX(-458px); }
+  75%       { transform: translateX(-458px) translateY(-100px); }
+  100%      { transform: translateX(-458px) translateY(100px); }
+}
+.demo.s--reverting .demo__drone-package {
+  opacity: 0;
+  transition: opacity 0s 2.16s;
+  animation: revertPkg 2.16s;
+}
+
+/* circle */
+.demo__circle {
+  position: absolute;
+  left: 30px;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 50%;
+  background: #b8922a;
+  transition: background-color 1s;
+}
+.demo.s--processing .demo__circle {
+  background-color: #53e2c2;
+  transition-delay: 5.4s;
+}
+.demo.s--reverting .demo__circle {
+  background-color: #b8922a;
+  transition: background-color 0.5s 0.96s;
+}
+.demo__circle-inner {
+  overflow: hidden;
+  position: absolute;
+  left: 0; top: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%; height: 100%;
+  border-radius: inherit;
+}
+.demo__circle-package {
+  width: 14px;
+  height: 18px;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+.demo.s--processing .demo__circle-package {
+  transform: translateY(-70px);
+  transition: transform 0.8s 1.6s;
+}
+.demo.s--reverting .demo__circle-package {
+  transform: translateY(0);
+  transition: transform 0.432s 4.32s;
+}
+
+/* grabbers */
+.demo__circle-grabbers {
+  --grabY: 0px;
+  --grabRotate: 0;
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+}
+.demo__circle-grabbers:before,
+.demo__circle-grabbers:after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  top: -12px;
+  width: 14px;
+  height: 8px;
+  border: 2px solid #000;
+  border-left: none;
+  border-bottom: none;
+  transform: translateY(var(--grabY)) rotate(var(--grabRotate));
+  transition: transform 0.8s;
+}
+.demo__circle-grabbers:before {
+  right: auto;
+  left: 5px;
+  transform: translateY(var(--grabY)) scaleX(-1) rotate(var(--grabRotate));
+}
+@keyframes grabAnim {
+  40%, 59.999% { --grabY: 15px; --grabRotate: 55deg; }
+  60%, 100%    { --grabY: -55px; --grabRotate: 55deg; }
+}
+.demo.s--processing .demo__circle-grabbers {
+  animation: grabAnim 2s forwards;
+}
+
+/* progress ring */
+.demo__circle-progress {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  stroke: #fff;
+  stroke-width: 2px;
+}
+.demo__circle-progress-line {
+  stroke-dasharray: 125.68 125.68;
+  stroke-dashoffset: 125.68;
+}
+.demo.s--processing .demo__circle-progress-line {
+  stroke-dashoffset: 0;
+  transition: all 0.5s 5.7s;
+}
+.demo.s--reverting .demo__circle-progress-line {
+  stroke-dashoffset: 125.68;
+  transition: all 0.5s 0.96s;
+}
+.demo__circle-progress-checkmark {
+  stroke-dasharray: 21.21 21.21;
+  stroke-dashoffset: 21.21;
+}
+.demo.s--processing .demo__circle-progress-checkmark {
+  stroke-dashoffset: 0;
+  transition: all 0.5s 5.7s;
+}
+.demo.s--reverting .demo__circle-progress-checkmark {
+  stroke-dashoffset: 21.21;
+  transition: all 0.5s 0.96s;
+}
+
+/* text fields */
+.demo__text-fields {
+  position: relative;
+  width: 100%; height: 100%;
+  color: #000;
+  font-size: 17px;
+  letter-spacing: 1.3px;
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+.demo__text {
+  position: absolute;
+  left: 0; top: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%; height: 100%;
+  opacity: 0;
+  transform: translateY(20px);
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+@keyframes textAnimation {
+  20%, 80% { opacity: 1; transform: translateY(0); }
+  100%     { opacity: 0; transform: translateY(-20px); }
+}
+.demo__text--step-0 { opacity: 1; transform: translateY(0); }
+
+.demo.s--processing .demo__text { transition: all 0.4s; }
+.demo.s--processing .demo__text--step-0 { opacity: 0; transform: translateY(-20px); }
+.demo.s--processing .demo__text--step-1 { animation: textAnimation 2s 0s; }
+.demo.s--processing .demo__text--step-2 { animation: textAnimation 2s 2s; }
+.demo.s--processing .demo__text--step-3 { animation: textAnimation 2s 4s; }
+.demo.s--processing .demo__text--step-4 { transition-delay: 4.8s; transform: translateY(0); opacity: 1; }
+
+.demo.s--reverting .demo__text--step-0 { opacity: 1; transform: translateY(0); transition: all 0.4s 1s; }
+.demo.s--reverting .demo__text--step-4 { opacity: 0; transform: translateY(20px); transition: all 0.4s 0.8s; }
+
+/* dots */
+.demo__text-dots { letter-spacing: -0.5px; font-size: 22px; }
+@keyframes dotAnimation {
+  10%, 90% { opacity: 0; }
+  40%, 60% { opacity: 1; }
+}
+.demo__text-dots span { opacity: 0; animation: dotAnimation 1.2s 0.4s infinite; }
+.demo__text-dots:before { content: '.'; opacity: 0; animation: dotAnimation 1.2s infinite; }
+.demo__text-dots:after  { content: '.'; opacity: 0; animation: dotAnimation 1.2s 0.8s infinite; }
+
+/* ===== SHOP PAGE ===== */
+#shop { display: none; }
+#shop.active { display: block; }
+.shop-hero {
+  padding: 12rem 4rem 4rem;
+  border-bottom: 1px solid var(--border);
+}
+.shop-hero h1 {
+  font-family: var(--font-head);
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 700;
+  line-height: 0.9;
+}
+.shop-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 4rem;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.shop-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.filter-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: var(--trans-fast);
+}
+.filter-btn:hover, .filter-btn.active { border-color: var(--accent); color: var(--accent); }
+.shop-sort select {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  outline: none;
+  cursor: none;
+}
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  padding: 3rem 4rem;
+}
+
+/* ===== PRODUCT DETAIL PAGE ===== */
+#product { display: none; }
+#product.active { display: block; padding-top: 6rem; }
+.product-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  padding: 4rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.product-gallery { position: sticky; top: 6rem; }
+.main-img {
+  aspect-ratio: 3/4;
+  background: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  position: relative;
+}
+.main-img:hover .product-img-placeholder { transform: scale(1.04); }
+.thumb-row { display: flex; gap: 0.8rem; }
+.thumb {
+  width: 70px;
+  aspect-ratio: 3/4;
+  background: var(--bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: none;
+  border: 1px solid transparent;
+  transition: var(--trans-fast);
+  font-size: 1.5rem;
+}
+.thumb.active, .thumb:hover { border-color: var(--accent); }
+.product-info-detail { padding-top: 2rem; }
+.product-brand-label { font-size: 0.6rem; letter-spacing: 0.4em; color: var(--accent); text-transform: uppercase; margin-bottom: 1rem; }
+.product-title-detail {
+  font-family: var(--font-head);
+  font-size: 2.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+}
+.product-price-detail { font-size: 1.5rem; color: var(--accent); margin-bottom: 2rem; font-weight: 300; }
+.product-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.9; margin-bottom: 2rem; border-top: 1px solid var(--border); padding-top: 2rem; }
+.selector-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.7rem; }
+.color-selector { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; }
+.color-swatch {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  cursor: none;
+  border: 2px solid transparent;
+  transition: var(--trans-fast);
+}
+.color-swatch.active, .color-swatch:hover { border-color: var(--accent); transform: scale(1.1); }
+.size-selector { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.size-btn {
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text-muted);
+  padding: 0.6rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  cursor: none;
+  transition: var(--trans-fast);
+  min-width: 48px;
+  text-align: center;
+}
+.size-btn:hover, .size-btn.active { border-color: var(--accent); color: var(--accent); }
+.product-actions { display: flex; flex-direction: column; gap: 0.8rem; }
+.wa-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  background: #25D366;
+  color: #fff;
+  border: none;
+  padding: 1rem 2rem;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: none;
+  font-weight: 500;
+  transition: var(--trans-fast);
+  text-decoration: none;
+}
+.wa-btn:hover { background: #128C7E; }
+.reviews-section { padding: 4rem; border-top: 1px solid var(--border); max-width: 1400px; margin: 0 auto; }
+.review-card {
+  background: var(--bg-secondary);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  border-left: 2px solid var(--accent);
+}
+.review-stars { color: var(--accent); font-size: 0.8rem; margin-bottom: 0.5rem; }
+.review-text { font-size: 0.8rem; color: var(--text-muted); line-height: 1.7; }
+.review-author { font-size: 0.65rem; letter-spacing: 0.1em; color: var(--text-subtle); margin-top: 0.5rem; }
+
+/* ===== CART PAGE ===== */
+#cart-page { display: none; }
+#cart-page.active { display: block; padding-top: 8rem; }
+.cart-container { max-width: 1100px; margin: 0 auto; padding: 2rem 4rem; }
+.cart-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 3rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2rem;
+}
+.cart-header h1 { font-family: var(--font-head); font-size: 3rem; font-weight: 700; }
+.cart-count-head { font-size: 0.8rem; color: var(--text-muted); }
+.cart-layout { display: grid; grid-template-columns: 1fr 380px; gap: 3rem; align-items: start; }
+.cart-item {
+  display: grid;
+  grid-template-columns: 100px 1fr auto;
+  gap: 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--border);
+  align-items: start;
+}
+.cart-item-img {
+  background: var(--bg-secondary);
+  aspect-ratio: 3/4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+}
+.cart-item-name { font-family: var(--font-head); font-size: 1.1rem; margin-bottom: 0.3rem; }
+.cart-item-meta { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.8rem; }
+.qty-controls { display: flex; align-items: center; gap: 0; border: 1px solid var(--border); width: fit-content; }
+.qty-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  width: 32px; height: 32px;
+  cursor: none;
+  font-size: 1rem;
+  transition: var(--trans-fast);
+}
+.qty-btn:hover { color: var(--accent); }
+.qty-num { width: 32px; text-align: center; font-size: 0.8rem; }
+.cart-item-price { font-size: 0.9rem; color: var(--accent); white-space: nowrap; }
+.remove-btn {
+  background: none;
+  border: none;
+  color: var(--text-subtle);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  cursor: none;
+  margin-top: 0.5rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: var(--trans-fast);
+}
+.remove-btn:hover { color: #ff4444; }
+.cart-summary {
+  background: var(--bg-secondary);
+  padding: 2rem;
+  position: sticky;
+  top: 7rem;
+}
+.cart-summary h3 { font-family: var(--font-head); font-size: 1.3rem; margin-bottom: 1.5rem; }
+.summary-row { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.8rem; }
+.summary-total { display: flex; justify-content: space-between; font-size: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem; color: var(--text-primary); }
+.summary-total span:last-child { color: var(--accent); }
+.checkout-btn { width: 100%; margin-top: 1.5rem; padding: 1.2rem; }
+.empty-cart { text-align: center; padding: 6rem 0; }
+.empty-cart-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.3; }
+.empty-cart p { color: var(--text-muted); margin-bottom: 2rem; }
+
+/* ===== AUTH PAGES ===== */
+#login, #signup { display: none; }
+#login.active, #signup.active { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--bg-primary); }
+.auth-container {
+  width: 100%;
+  max-width: 440px;
+  padding: 3rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  margin: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.auth-container::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--accent), transparent);
+}
+.auth-logo {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.1em;
+}
+.auth-sub { text-align: center; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 2.5rem; letter-spacing: 0.1em; }
+.form-group { margin-bottom: 1.2rem; }
+.form-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 0.5rem; }
+.form-input {
+  width: 100%;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 0.9rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  outline: none;
+  transition: var(--trans-fast);
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input.error { border-color: #ff4444; }
+.form-error { font-size: 0.65rem; color: #ff4444; margin-top: 0.3rem; display: none; }
+.form-error.show { display: block; }
+.auth-links { text-align: center; margin-top: 1.5rem; font-size: 0.72rem; color: var(--text-muted); }
+.auth-links a { color: var(--accent); text-decoration: none; cursor: none; }
+.forgot-link { display: block; text-align: right; font-size: 0.65rem; color: var(--accent); text-decoration: none; margin-top: 0.3rem; cursor: none; }
+
+/* ===== ABOUT PAGE ===== */
+#about { display: none; }
+#about.active { display: block; }
+.about-hero {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10rem 4rem 5rem;
+  position: relative;
+  overflow: hidden;
+}
+.about-hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(3rem, 10vw, 9rem);
+  font-weight: 700;
+  line-height: 0.9;
+  font-style: italic;
+}
+.about-manifesto {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 5rem 4rem;
+  text-align: center;
+}
+.manifesto-text {
+  font-family: var(--font-head);
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+.manifesto-text strong { color: var(--text-primary); font-weight: 700; }
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  margin: 0 4rem;
+}
+.value-item {
+  background: var(--bg-primary);
+  padding: 3rem;
+  text-align: center;
+}
+.value-num {
+  font-family: var(--font-head);
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--accent);
+  opacity: 0.4;
+  display: block;
+  margin-bottom: 1rem;
+}
+.value-title { font-family: var(--font-head); font-size: 1.3rem; margin-bottom: 0.8rem; }
+.value-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.7; }
+
+/* ===== CONTACT PAGE ===== */
+#contact { display: none; }
+#contact.active { display: block; padding-top: 8rem; }
+.contact-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1200px;
+  margin: 0 auto;
+  gap: 4rem;
+  padding: 4rem;
+}
+.contact-info h1 { font-family: var(--font-head); font-size: 3.5rem; font-weight: 700; margin-bottom: 1.5rem; line-height: 1; }
+.contact-info p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.8; margin-bottom: 2rem; }
+.contact-detail { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; font-size: 0.82rem; color: var(--text-muted); }
+.contact-detail-icon { color: var(--accent); font-size: 1rem; }
+.social-links { display: flex; gap: 1rem; margin-top: 2rem; }
+.social-btn {
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0.7rem 1.2rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: var(--trans-fast);
+  cursor: none;
+}
+.social-btn:hover { border-color: var(--accent); color: var(--accent); }
+.contact-form-wrap { padding-top: 1rem; }
+.contact-form .form-group { margin-bottom: 1rem; }
+.form-textarea {
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 0.9rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  outline: none;
+  resize: vertical;
+  min-height: 120px;
+  transition: var(--trans-fast);
+}
+.form-textarea:focus { border-color: var(--accent); }
+.map-placeholder {
+  margin-top: 1.5rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-subtle);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ===== QUICK VIEW MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--trans);
+  backdrop-filter: blur(10px);
+}
+.modal-overlay.open { opacity: 1; visibility: visible; }
+.modal {
+  background: var(--bg-secondary);
+  max-width: 700px;
+  width: 90%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  transform: translateY(30px);
+  transition: transform 0.4s ease;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-img {
+  aspect-ratio: 3/4;
+  background: var(--bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+}
+.modal-content { padding: 2.5rem; display: flex; flex-direction: column; justify-content: center; }
+.modal-close {
+  position: absolute;
+  top: 1rem; right: 1rem;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: none;
+  transition: var(--trans-fast);
+  line-height: 1;
+}
+.modal-close:hover { color: var(--accent); }
+.modal-name { font-family: var(--font-head); font-size: 1.6rem; margin-bottom: 0.5rem; }
+.modal-price { font-size: 1rem; color: var(--accent); margin-bottom: 1.5rem; }
+.modal-sizes { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+
+/* ===== TOAST ===== */
+.toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+.toast {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-accent);
+  border-left: 3px solid var(--accent);
+  padding: 1rem 1.5rem;
+  font-size: 0.78rem;
+  color: var(--text-primary);
+  min-width: 280px;
+  transform: translateX(120%);
+  transition: transform 0.4s ease;
+}
+.toast.show { transform: translateX(0); }
+
+/* ===== FOOTER ===== */
+footer {
+  background: #000;
+  border-top: 1px solid var(--border);
+  padding: 5rem 4rem 2rem;
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 4rem;
+}
+.footer-brand-name {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+}
+.footer-brand-name span { color: var(--accent); }
+.footer-tagline { font-size: 0.78rem; color: var(--text-muted); line-height: 1.7; max-width: 250px; }
+.footer-col h4 {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.2rem;
+}
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 0.6rem; }
+.footer-col ul li a {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: var(--trans-fast);
+  cursor: none;
+}
+.footer-col ul li a:hover { color: var(--accent); }
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.footer-copy { font-size: 0.68rem; color: var(--text-subtle); }
+.footer-legal { display: flex; gap: 2rem; }
+.footer-legal a {
+  font-size: 0.68rem;
+  color: var(--text-subtle);
+  text-decoration: none;
+  transition: var(--trans-fast);
+  cursor: none;
+}
+.footer-legal a:hover { color: var(--accent); }
+
+/* ===== UTILITY ===== */
+.container { max-width: 1400px; margin: 0 auto; }
+.text-gold { color: var(--accent); }
+.italic { font-style: italic; }
+.d-flex { display: flex; }
+.items-center { align-items: center; }
+.gap-1 { gap: 1rem; }
+
+/* ===== MOBILE MENU ===== */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+  transform: translateX(100%);
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.mobile-menu.open { transform: translateX(0); }
+.mobile-menu a {
+  font-family: var(--font-head);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  transition: color 0.3s ease;
+}
+.mobile-menu a:hover { color: var(--accent); }
+.mobile-close {
+  position: absolute;
+  top: 2rem; right: 2rem;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 2rem;
+  cursor: none;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1200px) {
+  .products-grid, .shop-grid { grid-template-columns: repeat(3, 1fr); }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  nav { padding: 1.5rem 2rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  section { padding: 5rem 2rem; }
+  .products-grid, .shop-grid { grid-template-columns: repeat(2, 1fr); }
+  .drop-section { grid-template-columns: 1fr; }
+  .brand-story { grid-template-columns: 1fr; }
+  .story-content { padding: 3rem 2rem; }
+  .lookbook-grid { grid-template-columns: repeat(2, 1fr); }
+  .lookbook-item:first-child { grid-row: span 1; }
+  .lookbook-item:nth-child(4) { grid-column: span 1; }
+  .product-detail { grid-template-columns: 1fr; padding: 2rem; }
+  .product-gallery { position: static; }
+  .cart-layout { grid-template-columns: 1fr; }
+  .cart-summary { position: static; }
+  .contact-container { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; }
+  .modal { grid-template-columns: 1fr; max-width: 400px; }
+  .modal-img { aspect-ratio: 1; }
+  .values-grid { grid-template-columns: 1fr; margin: 0 2rem; }
+  .drop-content { padding: 3rem 2rem; }
+  .shop-hero { padding: 9rem 2rem 3rem; }
+  .shop-controls { padding: 1.5rem 2rem; }
+  .shop-grid { padding: 2rem; }
+  .cart-container { padding: 2rem; }
+}
+@media (max-width: 600px) {
+  .hero-btns { flex-direction: column; align-items: center; }
+  .products-grid, .shop-grid { grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+  .lookbook-grid { grid-template-columns: 1fr; }
+  .cart-item { grid-template-columns: 80px 1fr; }
+  .cart-item-price { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loader">
+  <div class="loader-brand">ZÈVRAE</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-pct" id="loader-pct">0%</div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- QUICK VIEW MODAL -->
+<div class="modal-overlay" id="quick-modal">
+  <div class="modal">
+    <div class="modal-img" id="modal-img">🧥</div>
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div style="font-size:0.6rem;letter-spacing:0.4em;color:var(--accent);margin-bottom:0.5rem;">ZÈVRAE</div>
+      <div class="modal-name" id="modal-name">Shadow Hoodie</div>
+      <div class="modal-price" id="modal-price">$189</div>
+      <div class="selector-label">Select Size</div>
+      <div class="modal-sizes" id="modal-sizes"></div>
+      <button class="btn-primary" style="width:100%;margin-bottom:0.8rem;" onclick="addToCartModal()"><span>Add to Cart</span></button>
+      <a class="wa-btn" id="modal-wa" href="#" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.059.526 4.003 1.445 5.7L0 24l6.48-1.43A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.948 0-3.772-.524-5.337-1.44l-.383-.228-3.843.847.861-3.741-.25-.397A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        Order via WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <button class="mobile-close" onclick="toggleMenu()">✕</button>
+  <a href="#" onclick="showPage('home');toggleMenu()">Home</a>
+  <a href="#" onclick="showPage('shop');toggleMenu()">Shop</a>
+  <a href="#" onclick="showPage('about');toggleMenu()">About</a>
+  <a href="#" onclick="showPage('contact');toggleMenu()">Contact</a>
+  <a href="#" onclick="showPage('login');toggleMenu()">Login</a>
+</div>
+
+<!-- NAVIGATION -->
+<nav id="navbar">
+  <a href="#" class="nav-logo" onclick="showPage('home')">ZÈV<span>R</span>AE</a>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home')">Home</a>
+    <a href="#" onclick="showPage('shop')">Shop</a>
+    <a href="#" onclick="showPage('about')">About</a>
+    <a href="#" onclick="showPage('contact')">Contact</a>
+    <a href="#" onclick="showPage('login')">Account</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-cart-btn" onclick="showPage('cart-page')">
+      Cart
+      <span class="cart-count" id="cart-count">0</span>
+    </button>
+    <div class="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================= HOME PAGE ============================= -->
+<div id="home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid-overlay"></div>
+    <div class="hero-noise"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">New Season — 2025</div>
+      <h1 class="hero-title">ZÈV<span class="accent-char">R</span>AE</h1>
+      <div class="hero-tagline">Wear Power. Wear Zèvrae.</div>
+      <div class="hero-btns">
+        <a href="#" class="btn-primary" onclick="showPage('shop')"><span>Shop Collection</span></a>
+        <a href="#" class="btn-ghost" onclick="showPage('about')">Explore Brand</a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- FEATURED COLLECTION -->
+  <section class="featured">
+    <div class="featured-header reveal">
+      <div>
+        <span class="section-label">SS 2025 Collection</span>
+        <h2 class="section-title">Featured Pieces</h2>
+      </div>
+      <a href="#" class="view-all" onclick="showPage('shop')">View All →</a>
+    </div>
+    <div class="products-grid" id="home-products"></div>
+  </section>
+
+  <!-- LIMITED DROP -->
+  <div class="drop-section">
+    <div class="drop-visual">
+      <div class="drop-glow"></div>
+      <div class="drop-art">
+        <svg width="260" height="340" viewBox="0 0 260 340" fill="none">
+          <!-- Hoodie illustration -->
+          <path d="M65 80 C40 80 20 100 20 120 L10 200 L40 200 L50 150 L50 300 L210 300 L210 150 L220 200 L250 200 L240 120 C240 100 220 80 195 80 L175 60 C175 60 165 100 130 100 C95 100 85 60 85 60 Z" fill="#1a1a1a" stroke="#D4AF37" stroke-width="1.5"/>
+          <path d="M85 60 C85 60 95 100 130 100 C165 100 175 60 175 60" fill="none" stroke="#D4AF37" stroke-width="1"/>
+          <text x="130" y="195" font-family="Playfair Display" font-size="18" fill="#D4AF37" text-anchor="middle" font-weight="700" letter-spacing="4">SHADOW</text>
+          <text x="130" y="215" font-family="Poppins" font-size="9" fill="#555" text-anchor="middle" letter-spacing="6">COLLECTION</text>
+          <!-- decorative lines -->
+          <line x1="50" y1="300" x2="50" y2="150" stroke="#333" stroke-width="1"/>
+          <line x1="210" y1="300" x2="210" y2="150" stroke="#333" stroke-width="1"/>
+        </svg>
+      </div>
+    </div>
+    <div class="drop-content">
+      <div class="drop-tag">Limited Drop</div>
+      <h2 class="drop-title reveal">Shadow<br>Collection</h2>
+      <p class="drop-desc reveal">Crafted for those who move in silence. The Shadow Collection defines the intersection of raw edge and refined luxury. Limited to 77 pieces worldwide.</p>
+      <div class="stock-bar reveal">
+        <div class="stock-label"><span>Stock Remaining</span><span>23 / 100</span></div>
+        <div class="stock-track"><div class="stock-fill"></div></div>
+      </div>
+      <div class="countdown reveal" id="countdown">
+        <div class="count-box"><span class="count-num" id="cd-days">03</span><span class="count-label">Days</span></div>
+        <div class="count-sep">:</div>
+        <div class="count-box"><span class="count-num" id="cd-hrs">14</span><span class="count-label">Hours</span></div>
+        <div class="count-sep">:</div>
+        <div class="count-box"><span class="count-num" id="cd-min">27</span><span class="count-label">Mins</span></div>
+        <div class="count-sep">:</div>
+        <div class="count-box"><span class="count-num" id="cd-sec">09</span><span class="count-label">Secs</span></div>
+      </div>
+      <a href="#" class="btn-primary reveal" onclick="showPage('shop')"><span>Shop The Drop</span></a>
+    </div>
+  </div>
+
+  <!-- BRAND STORY -->
+  <div class="brand-story">
+    <div class="story-visual">
+      <div class="story-art">
+        <svg width="100%" height="100%" viewBox="0 0 500 600" preserveAspectRatio="xMidYMid slice">
+          <rect width="500" height="600" fill="#111"/>
+          <!-- Abstract fashion figure -->
+          <ellipse cx="250" cy="120" rx="55" ry="65" fill="#1a1a1a" stroke="#D4AF37" stroke-width="0.5"/>
+          <path d="M200 185 L150 250 L100 430 L170 430 L185 330 L250 370 L315 330 L330 430 L400 430 L350 250 L300 185 L290 260 C290 300 210 300 210 260 Z" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
+          <!-- Jacket detail -->
+          <line x1="250" y1="185" x2="250" y2="380" stroke="#D4AF37" stroke-width="0.5" stroke-dasharray="3,3"/>
+          <path d="M200 220 L175 260" stroke="#444" stroke-width="1"/>
+          <path d="M300 220 L325 260" stroke="#444" stroke-width="1"/>
+          <!-- ambient glow -->
+          <radialGradient id="glow" cx="50%" cy="40%" r="50%">
+            <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.08"/>
+            <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+          </radialGradient>
+          <rect width="500" height="600" fill="url(#glow)"/>
+          <!-- ZÈVRAE watermark -->
+          <text x="250" y="520" font-family="Playfair Display" font-size="40" fill="#D4AF37" fill-opacity="0.06" text-anchor="middle" font-weight="700" letter-spacing="8">ZÈVRAE</text>
+          <!-- small label at bottom -->
+          <rect x="180" y="540" width="140" height="22" fill="none" stroke="#D4AF37" stroke-width="0.5" stroke-opacity="0.3"/>
+          <text x="250" y="555" font-family="Poppins" font-size="7" fill="#D4AF37" fill-opacity="0.5" text-anchor="middle" letter-spacing="4">SS 2025</text>
+        </svg>
+      </div>
+    </div>
+    <div class="story-content">
+      <span class="section-label reveal-right">The Story</span>
+      <blockquote class="story-quote reveal-right">
+        "Zèvrae is more than clothing. It represents confidence, individuality, and power. Every piece is designed for those who lead — not follow."
+      </blockquote>
+      <p class="story-detail reveal-right">Born at the intersection of raw street culture and couture craftsmanship, Zèvrae redefines luxury for a generation that demands more. We source only the finest materials — heavyweight cottons, Japanese denim, Italian-milled wool — then push them through a design process that refuses to compromise.</p>
+      <p class="story-detail reveal-right" style="margin-top:1rem;">Each collection is limited. Each garment is numbered. This is not fast fashion. This is a statement.</p>
+      <a href="#" class="btn-ghost" style="margin-top:2.5rem;display:inline-block;" onclick="showPage('about')">Read Our Story</a>
+    </div>
+  </div>
+
+  <!-- LOOKBOOK -->
+  <section class="lookbook">
+    <div class="lookbook-header reveal">
+      <span class="section-label">Community</span>
+      <div class="lookbook-tag">#ZevraeStyle</div>
+      <h2 class="section-title" style="font-size:2rem;">Real People. Raw Style.</h2>
+    </div>
+    <div class="lookbook-grid">
+      <div class="lookbook-item reveal">
+        <div class="lookbook-img" style="aspect-ratio:3/7;">
+          <svg width="100%" height="100%" viewBox="0 0 300 700" preserveAspectRatio="xMidYMid slice">
+            <rect width="300" height="700" fill="#111"/>
+            <radialGradient id="lg1" cx="50%" cy="30%" r="60%">
+              <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+            </radialGradient>
+            <rect width="300" height="700" fill="url(#lg1)"/>
+            <ellipse cx="150" cy="150" rx="50" ry="60" fill="#1e1e1e"/>
+            <path d="M95 210 L55 320 L30 500 L90 500 L105 380 L150 410 L195 380 L210 500 L270 500 L245 320 L205 210 C205 210 195 260 150 260 C105 260 95 210 95 210Z" fill="#1e1e1e"/>
+            <text x="150" y="600" font-family="Poppins" font-size="9" fill="#D4AF37" fill-opacity="0.5" text-anchor="middle" letter-spacing="3">SHADOW HOODIE</text>
+          </svg>
+        </div>
+        <div class="lookbook-overlay"><div class="lookbook-hashtag">#ZevraeStyle</div></div>
+      </div>
+      <div class="lookbook-item reveal" style="transition-delay:0.1s">
+        <div class="lookbook-img">
+          <svg width="100%" height="100%" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+            <rect width="300" height="400" fill="#141414"/>
+            <radialGradient id="lg2" cx="70%" cy="40%" r="50%">
+              <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.1"/>
+              <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+            </radialGradient>
+            <rect width="300" height="400" fill="url(#lg2)"/>
+            <ellipse cx="150" cy="100" rx="40" ry="48" fill="#1e1e1e"/>
+            <rect x="100" y="148" width="100" height="120" rx="4" fill="#1e1e1e"/>
+            <rect x="80" y="158" width="40" height="95" rx="4" fill="#1e1e1e"/>
+            <rect x="180" y="158" width="40" height="95" rx="4" fill="#1e1e1e"/>
+            <rect x="100" y="268" width="40" height="80" rx="2" fill="#1e1e1e"/>
+            <rect x="160" y="268" width="40" height="80" rx="2" fill="#1e1e1e"/>
+            <text x="150" y="380" font-family="Poppins" font-size="8" fill="#D4AF37" fill-opacity="0.5" text-anchor="middle" letter-spacing="3">CORE TEE</text>
+          </svg>
+        </div>
+        <div class="lookbook-overlay"><div class="lookbook-hashtag">#ZevraeStyle</div></div>
+      </div>
+      <div class="lookbook-item reveal" style="transition-delay:0.2s">
+        <div class="lookbook-img">
+          <svg width="100%" height="100%" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+            <rect width="300" height="400" fill="#0f0f0f"/>
+            <line x1="0" y1="0" x2="300" y2="400" stroke="#D4AF37" stroke-width="0.3" stroke-opacity="0.1"/>
+            <line x1="300" y1="0" x2="0" y2="400" stroke="#D4AF37" stroke-width="0.3" stroke-opacity="0.1"/>
+            <ellipse cx="150" cy="110" rx="42" ry="50" fill="#1e1e1e"/>
+            <path d="M100 160 L70 200 L65 310 L235 310 L230 200 L200 160 L190 220 C190 255 110 255 110 220Z" fill="#1e1e1e"/>
+            <line x1="70" y1="200" x2="50" y2="280" stroke="#1e1e1e" stroke-width="28"/>
+            <line x1="230" y1="200" x2="250" y2="280" stroke="#1e1e1e" stroke-width="28"/>
+            <text x="150" y="360" font-family="Poppins" font-size="8" fill="#D4AF37" fill-opacity="0.5" text-anchor="middle" letter-spacing="3">PHANTOM JACKET</text>
+          </svg>
+        </div>
+        <div class="lookbook-overlay"><div class="lookbook-hashtag">#ZevraeStyle</div></div>
+      </div>
+      <div class="lookbook-item reveal" style="transition-delay:0.3s; grid-column: span 2">
+        <div class="lookbook-img" style="aspect-ratio:16/9">
+          <svg width="100%" height="100%" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice">
+            <rect width="600" height="340" fill="#0d0d0d"/>
+            <text x="300" y="200" font-family="Playfair Display" font-size="100" fill="#D4AF37" fill-opacity="0.04" text-anchor="middle" font-weight="700">ZÈVRAE</text>
+            <line x1="0" y1="170" x2="600" y2="170" stroke="#D4AF37" stroke-width="0.3" stroke-opacity="0.2"/>
+            <circle cx="150" cy="170" r="60" fill="none" stroke="#D4AF37" stroke-width="0.5" stroke-opacity="0.3"/>
+            <circle cx="300" cy="170" r="60" fill="none" stroke="#D4AF37" stroke-width="0.5" stroke-opacity="0.3"/>
+            <circle cx="450" cy="170" r="60" fill="none" stroke="#D4AF37" stroke-width="0.5" stroke-opacity="0.3"/>
+            <text x="300" y="330" font-family="Poppins" font-size="9" fill="#555" text-anchor="middle" letter-spacing="5">EDITORIAL SHOOT — SS 2025</text>
+          </svg>
+        </div>
+        <div class="lookbook-overlay"><div class="lookbook-hashtag">#ZevraeEditorial</div></div>
+      </div>
+      <div class="lookbook-item reveal" style="transition-delay:0.4s">
+        <div class="lookbook-img">
+          <svg width="100%" height="100%" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+            <rect width="300" height="400" fill="#121212"/>
+            <radialGradient id="lg5" cx="30%" cy="60%" r="50%">
+              <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.1"/>
+              <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+            </radialGradient>
+            <rect width="300" height="400" fill="url(#lg5)"/>
+            <ellipse cx="150" cy="100" rx="40" ry="48" fill="#1e1e1e"/>
+            <!-- cargo pants sketch -->
+            <path d="M110 190 L90 380 L145 380 L150 280 L155 380 L210 380 L190 190Z" fill="#1e1e1e"/>
+            <rect x="87" y="260" width="55" height="30" rx="2" fill="#252525"/>
+            <rect x="158" y="260" width="55" height="30" rx="2" fill="#252525"/>
+            <text x="150" y="395" font-family="Poppins" font-size="8" fill="#D4AF37" fill-opacity="0.5" text-anchor="middle" letter-spacing="3">ALPHA CARGO</text>
+          </svg>
+        </div>
+        <div class="lookbook-overlay"><div class="lookbook-hashtag">#ZevraeStyle</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRONE DELIVERY -->
+  <section class="drone-section">
+    <div class="drone-section-inner">
+      <div>
+        <span class="section-label reveal">Delivery</span>
+        <h2 class="section-title reveal">Fast Future Delivery</h2>
+        <p class="reveal" style="color:var(--text-muted);font-size:0.85rem;max-width:480px;margin:0 auto 0.5rem;">From our warehouse to your door. Click the button below to see it in action.</p>
+      </div>
+
+      <!-- ANIMATED DRONE CHECKOUT BUTTON -->
+      <div class="reveal">
+        <div class="demo" id="droneDemo">
+          <!-- Drone -->
+          <div class="demo__drone-cont demo__drone-cont--takeoff">
+            <div class="demo__drone-cont demo__drone-cont--shift-x">
+              <div class="demo__drone-cont demo__drone-cont--landing">
+                <svg viewBox="0 0 136 112" class="demo__drone">
+                  <g class="demo__drone-leaving">
+                    <path class="demo__drone-arm" d="M52,46 c0,0 -15,5 -15,20 l15,10" />
+                    <path class="demo__drone-arm demo__drone-arm--2" d="M52,46 c0,0 -15,5 -15,20 l15,10" />
+                    <path class="demo__drone-yellow" d="M28,36 l20,0 a20,9 0,0,1 40,0 l20,0 l0,8 l-10,0 c-10,0 -15,0 -23,10 l-14,0 c-10,-10 -15,-10 -23,-10 l-10,0z" />
+                    <path class="demo__drone-green" d="M16,12 a10,10 0,0,1 20,0 l-10,50z" />
+                    <path class="demo__drone-green" d="M100,12 a10,10 0,0,1 20,0 l-10,50z" />
+                    <path class="demo__drone-yellow" d="M9,8 l34,0 a8,8 0,0,1 0,16 l-34,0 a8,8 0,0,1 0,-16z" />
+                    <path class="demo__drone-yellow" d="M93,8 l34,0 a8,8 0,0,1 0,16 l-34,0 a8,8 0,0,1 0,-16z" />
+                  </g>
+                  <path class="demo__drone-package demo__drone-green" d="M50,70 l36,0 l-4,45 l-28,0z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <!-- Circle / package indicator -->
+          <div class="demo__circle">
+            <div class="demo__circle-inner">
+              <svg viewBox="0 0 16 20" class="demo__circle-package">
+                <path d="M0,0 16,0 13,20 3,20z" />
+              </svg>
+              <div class="demo__circle-grabbers"></div>
+            </div>
+            <svg viewBox="0 0 40 40" class="demo__circle-progress">
+              <path class="demo__circle-progress-line" d="M20,0 a20,20 0 0,1 0,40 a20,20 0 0,1 0,-40" />
+              <path class="demo__circle-progress-checkmark" d="M14,19 19,24 29,14" />
+            </svg>
+          </div>
+          <!-- Text states -->
+          <div class="demo__text-fields">
+            <div class="demo__text demo__text--step-0">Checkout</div>
+            <div class="demo__text demo__text--step-1">Processing <span class="demo__text-dots"><span>.</span></span></div>
+            <div class="demo__text demo__text--step-2">Delivering <span class="demo__text-dots"><span>.</span></span></div>
+            <div class="demo__text demo__text--step-3">It's on the way</div>
+            <div class="demo__text demo__text--step-4">Delivered ✓</div>
+          </div>
+          <div class="demo__revert-line"></div>
+        </div>
+        <div class="drone-btn-label">Click to simulate checkout & drone dispatch</div>
+      </div>
+
+      <a href="#" class="btn-ghost reveal" onclick="showPage('shop')">Order Now — Free Shipping Over $150</a>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="newsletter">
+    <span class="section-label reveal">Club</span>
+    <h2 class="section-title reveal">Join the Zèvrae Club.</h2>
+    <p class="reveal" style="color:var(--text-muted);font-size:0.85rem;">Get early access to new drops. Members only.</p>
+    <form class="newsletter-form reveal" onsubmit="handleNewsletter(event)">
+      <input type="email" class="newsletter-input" placeholder="Your email address" required>
+      <button type="submit" class="newsletter-submit">Subscribe</button>
+    </form>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand-name">ZÈV<span>R</span>AE</div>
+        <p class="footer-tagline">Luxury streetwear for those who lead. Crafted with intention. Worn with purpose.</p>
+        <div style="display:flex;gap:0.8rem;margin-top:1.5rem;">
+          <a href="#" class="social-btn">IG</a>
+          <a href="#" class="social-btn">TW</a>
+          <a href="#" class="social-btn">TK</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <ul>
+          <li><a href="#" onclick="showPage('home')">Home</a></li>
+          <li><a href="#" onclick="showPage('shop')">Shop</a></li>
+          <li><a href="#" onclick="showPage('about')">About</a></li>
+          <li><a href="#" onclick="showPage('contact')">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <ul>
+          <li><a href="#" onclick="showPage('login')">Login</a></li>
+          <li><a href="#" onclick="showPage('signup')">Sign Up</a></li>
+          <li><a href="#" onclick="showPage('cart-page')">Cart</a></li>
+          <li><a href="#">Orders</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:hello@zevrae.com">hello@zevrae.com</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">WhatsApp</a></li>
+          <li><a href="#">+92 300 0000000</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 ZÈVRAE. All rights reserved.</div>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Returns</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================= SHOP PAGE ============================= -->
+<div id="shop" class="page">
+  <div class="shop-hero">
+    <span class="section-label">2025 Collection</span>
+    <h1>All<br><em>Pieces.</em></h1>
+  </div>
+  <div class="shop-controls">
+    <div class="shop-filters">
+      <button class="filter-btn active" onclick="filterShop('all',this)">All</button>
+      <button class="filter-btn" onclick="filterShop('hoodies',this)">Hoodies</button>
+      <button class="filter-btn" onclick="filterShop('tees',this)">Tees</button>
+      <button class="filter-btn" onclick="filterShop('jackets',this)">Jackets</button>
+      <button class="filter-btn" onclick="filterShop('bottoms',this)">Bottoms</button>
+    </div>
+    <div class="shop-sort">
+      <select onchange="sortShop(this.value)">
+        <option value="newest">Newest</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="popular">Most Popular</option>
+      </select>
+    </div>
+  </div>
+  <div class="shop-grid" id="shop-grid"></div>
+  <footer>
+    <div class="footer-bottom" style="margin-top:0;border-top:1px solid var(--border);padding-top:2rem;">
+      <div class="footer-copy">© 2025 ZÈVRAE. All rights reserved.</div>
+      <div class="footer-legal"><a href="#">Privacy Policy</a><a href="#">Terms</a></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================= PRODUCT PAGE ============================= -->
+<div id="product" class="page">
+  <div class="product-detail">
+    <div class="product-gallery">
+      <div class="main-img" id="pd-main-img">
+        <div class="product-img-placeholder" id="pd-main-art" style="font-size:6rem;">🧥</div>
+      </div>
+      <div class="thumb-row" id="pd-thumbs"></div>
+    </div>
+    <div class="product-info-detail">
+      <div class="product-brand-label">ZÈVRAE</div>
+      <h1 class="product-title-detail" id="pd-name">Shadow Hoodie</h1>
+      <div class="product-price-detail" id="pd-price">$189</div>
+      <p class="product-desc" id="pd-desc">Crafted from 400gsm heavyweight fleece. Dropped shoulders. Oversized silhouette. Every stitch is an intention. Every thread, a statement. Wear the shadow.</p>
+      <div class="selector-label">Color</div>
+      <div class="color-selector" id="pd-colors">
+        <div class="color-swatch active" style="background:#1a1a1a" data-color="Black" title="Black"></div>
+        <div class="color-swatch" style="background:#4a4a4a" data-color="Ash" title="Ash"></div>
+        <div class="color-swatch" style="background:#2d2420" data-color="Brown" title="Brown"></div>
+      </div>
+      <div class="selector-label">Size</div>
+      <div class="size-selector" id="pd-sizes">
+        <button class="size-btn">XS</button>
+        <button class="size-btn active">S</button>
+        <button class="size-btn">M</button>
+        <button class="size-btn">L</button>
+        <button class="size-btn">XL</button>
+        <button class="size-btn">XXL</button>
+      </div>
+      <div class="product-actions">
+        <button class="btn-primary" style="padding:1.2rem;" onclick="addCurrentToCart()"><span>Add to Cart</span></button>
+        <a class="wa-btn" id="pd-wa" href="#" target="_blank">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.059.526 4.003 1.445 5.7L0 24l6.48-1.43A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.948 0-3.772-.524-5.337-1.44l-.383-.228-3.843.847.861-3.741-.25-.397A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+          Order via WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="reviews-section">
+    <h3 class="section-title" style="font-size:1.8rem;margin-bottom:2rem;">Customer Reviews</h3>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"This hoodie is absolutely elite. The weight of the fabric, the way it falls — nothing I've owned comes close. Worth every penny."</p>
+      <div class="review-author">— Ahmed K. · Verified Purchase</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Zèvrae is the real deal. I've been following the brand since the first drop and they just keep leveling up."</p>
+      <div class="review-author">— Maya S. · Verified Purchase</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★☆</div>
+      <p class="review-text">"Quality is insane. Runs a bit large but that's the oversized fit so check the size guide."</p>
+      <div class="review-author">— Omar R. · Verified Purchase</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= CART PAGE ============================= -->
+<div id="cart-page" class="page">
+  <div class="cart-container">
+    <div class="cart-header">
+      <h1>Your Cart</h1>
+      <span class="cart-count-head" id="cart-item-count">0 items</span>
+    </div>
+    <div id="empty-cart-msg" class="empty-cart">
+      <div class="empty-cart-icon">🛒</div>
+      <p>Your cart is empty. Let's fix that.</p>
+      <a href="#" class="btn-primary" onclick="showPage('shop')"><span>Shop Now</span></a>
+    </div>
+    <div id="cart-content" style="display:none">
+      <div class="cart-layout">
+        <div id="cart-items-list"></div>
+        <div class="cart-summary">
+          <h3>Order Summary</h3>
+          <div class="summary-row"><span>Subtotal</span><span id="cart-subtotal">$0</span></div>
+          <div class="summary-row"><span>Shipping</span><span>Free</span></div>
+          <div class="summary-row"><span>Tax (0%)</span><span>$0</span></div>
+          <div class="summary-total"><span>Total</span><span id="cart-total">$0</span></div>
+          <button class="btn-primary checkout-btn" onclick="handleCheckout()"><span>Checkout</span></button>
+          <a href="#" class="wa-btn" id="cart-wa" href="#" style="margin-top:0.8rem;display:flex;" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.059.526 4.003 1.445 5.7L0 24l6.48-1.43A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.948 0-3.772-.524-5.337-1.44l-.383-.228-3.843.847.861-3.741-.25-.397A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+            Order via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= LOGIN PAGE ============================= -->
+<div id="login" class="page">
+  <div class="auth-container">
+    <div class="auth-logo">ZÈVRAE</div>
+    <div class="auth-sub">Welcome Back</div>
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="login-email" placeholder="hello@example.com" required>
+        <div class="form-error" id="login-email-err">Please enter a valid email.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="login-pass" placeholder="••••••••" required>
+        <a href="#" class="forgot-link">Forgot Password?</a>
+        <div class="form-error" id="login-pass-err">Password must be at least 6 characters.</div>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:1rem;margin-top:0.5rem;"><span>Login</span></button>
+    </form>
+    <div class="auth-links">
+      Don't have an account? <a href="#" onclick="showPage('signup')">Sign Up</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= SIGN UP PAGE ============================= -->
+<div id="signup" class="page">
+  <div class="auth-container">
+    <div class="auth-logo">ZÈVRAE</div>
+    <div class="auth-sub">Create Account</div>
+    <form onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-input" id="su-name" placeholder="Your name" required>
+        <div class="form-error" id="su-name-err">Name is required.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="su-email" placeholder="hello@example.com" required>
+        <div class="form-error" id="su-email-err">Please enter a valid email.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="su-pass" placeholder="Min. 8 characters" required>
+        <div class="form-error" id="su-pass-err">Password must be at least 8 characters.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <input type="password" class="form-input" id="su-confirm" placeholder="Repeat password" required>
+        <div class="form-error" id="su-confirm-err">Passwords do not match.</div>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:1rem;margin-top:0.5rem;"><span>Create Account</span></button>
+    </form>
+    <div class="auth-links">
+      Already have an account? <a href="#" onclick="showPage('login')">Login</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= ABOUT PAGE ============================= -->
+<div id="about" class="page">
+  <div class="about-hero">
+    <div class="hero-bg"></div>
+    <div class="hero-noise"></div>
+    <div style="position:relative;z-index:2">
+      <span class="section-label">Our Story</span>
+      <h1 class="about-hero-title">Built for<br>the <span style="color:var(--accent)">Bold.</span></h1>
+    </div>
+  </div>
+  <div class="about-manifesto">
+    <p class="manifesto-text reveal">
+      Zèvrae was born from one conviction: <strong>fashion should feel like power.</strong> Not the borrowed power of logos or hype — but the deep, quiet confidence of someone who has chosen exactly who they are.
+    </p>
+    <p class="manifesto-text reveal" style="margin-top:2rem;font-size:1rem;">
+      We started with one hoodie. A shadow on the wall of a Karachi studio. A sketch that refused to be anything less than exactly right.
+    </p>
+  </div>
+  <div class="values-grid">
+    <div class="value-item reveal">
+      <span class="value-num">01</span>
+      <h3 class="value-title">Craft First</h3>
+      <p class="value-desc">Every seam, every stitch is deliberate. We source premium materials globally — heavyweight cottons, Japanese ring-spun fleece, Italian-milled wool.</p>
+    </div>
+    <div class="value-item reveal" style="transition-delay:0.15s">
+      <span class="value-num">02</span>
+      <h3 class="value-title">Limited Always</h3>
+      <p class="value-desc">We don't do mass production. Every collection is capped. When it's gone, it's gone. This isn't scarcity marketing — it's respect for the craft.</p>
+    </div>
+    <div class="value-item reveal" style="transition-delay:0.3s">
+      <span class="value-num">03</span>
+      <h3 class="value-title">Community Over Clout</h3>
+      <p class="value-desc">Zèvrae belongs to the people wearing it. We build with our community, not for an imagined audience. #ZevraeStyle is proof.</p>
+    </div>
+  </div>
+  <div style="padding:6rem 4rem;text-align:center;">
+    <span class="section-label reveal">Ready?</span>
+    <h2 class="section-title reveal">Wear the Vision.</h2>
+    <a href="#" class="btn-primary reveal" style="margin-top:1rem;" onclick="showPage('shop')"><span>Shop Collection</span></a>
+  </div>
+  <footer>
+    <div class="footer-bottom" style="margin-top:0;border-top:1px solid var(--border);padding-top:2rem;">
+      <div class="footer-copy">© 2025 ZÈVRAE. All rights reserved.</div>
+      <div class="footer-legal"><a href="#">Privacy Policy</a><a href="#">Terms</a></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================= CONTACT PAGE ============================= -->
+<div id="contact" class="page">
+  <div class="contact-container">
+    <div class="contact-info">
+      <span class="section-label">Get In Touch</span>
+      <h1>Let's<br>Talk.</h1>
+      <p>Have a question about a piece, a wholesale inquiry, or want to collaborate? We respond within 24 hours.</p>
+      <div class="contact-detail"><span class="contact-detail-icon">✉</span> hello@zevrae.com</div>
+      <div class="contact-detail"><span class="contact-detail-icon">📍</span> Karachi, Pakistan</div>
+      <div class="contact-detail"><span class="contact-detail-icon">📱</span> +92 300 0000000</div>
+      <div class="social-links">
+        <a href="#" class="social-btn">Instagram</a>
+        <a href="#" class="social-btn">WhatsApp</a>
+        <a href="#" class="social-btn">TikTok</a>
+      </div>
+      <div class="map-placeholder">
+        <svg width="100%" height="100%" viewBox="0 0 400 200">
+          <rect width="400" height="200" fill="#111"/>
+          <!-- simple map lines -->
+          <line x1="0" y1="100" x2="400" y2="100" stroke="#333" stroke-width="1"/>
+          <line x1="200" y1="0" x2="200" y2="200" stroke="#333" stroke-width="1"/>
+          <line x1="0" y1="50" x2="400" y2="50" stroke="#222" stroke-width="0.5"/>
+          <line x1="0" y1="150" x2="400" y2="150" stroke="#222" stroke-width="0.5"/>
+          <line x1="100" y1="0" x2="100" y2="200" stroke="#222" stroke-width="0.5"/>
+          <line x1="300" y1="0" x2="300" y2="200" stroke="#222" stroke-width="0.5"/>
+          <!-- pin -->
+          <circle cx="200" cy="100" r="8" fill="var(--accent)" fill-opacity="0.8"/>
+          <circle cx="200" cy="100" r="20" fill="none" stroke="#D4AF37" stroke-width="1" stroke-opacity="0.3"/>
+          <text x="200" y="140" font-family="Poppins" font-size="10" fill="#555" text-anchor="middle" letter-spacing="2">KARACHI, PK</text>
+        </svg>
+      </div>
+    </div>
+    <div class="contact-form-wrap">
+      <form class="contact-form" onsubmit="handleContact(event)">
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-input" placeholder="Your name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" placeholder="hello@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <input type="text" class="form-input" placeholder="Order inquiry, collab, etc.">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <textarea class="form-textarea" placeholder="Tell us everything..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:1.1rem;"><span>Send Message</span></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================= DATA =============================
+const products = [
+  { id:1, name:'Shadow Hoodie', price:189, category:'hoodies', emoji:'🧥', badge:'Best Seller', desc:'400gsm heavyweight fleece. Dropped shoulders. The hoodie that started it all.', colors:['#1a1a1a','#4a4a4a','#2d2420'], sizes:['XS','S','M','L','XL','XXL'] },
+  { id:2, name:'Core Tee', price:79, category:'tees', emoji:'👕', badge:'New', desc:'230gsm ring-spun cotton. Perfect weight, perfect drape. The essential Zèvrae tee.', colors:['#1a1a1a','#fff','#3a2a1a'], sizes:['XS','S','M','L','XL'] },
+  { id:3, name:'Phantom Jacket', price:349, category:'jackets', emoji:'🧣', badge:'Limited', desc:'Heavyweight shell. Oversized. Removable liner. Built for the bold.', colors:['#1a1a1a','#2a2a2a'], sizes:['S','M','L','XL','XXL'] },
+  { id:4, name:'Alpha Cargo', price:219, category:'bottoms', emoji:'👖', badge:'', desc:'Six-pocket tactical cargo. Heavyweight cotton-twill. Waist adjusters. Zèvrae hardware.', colors:['#1a1a1a','#3a3020'], sizes:['28','30','32','34','36'] },
+  { id:5, name:'Void Crewneck', price:149, category:'hoodies', emoji:'🧥', badge:'', desc:'Garment-dyed. Pre-shrunk. Broken-in from the first wear. The new essential.', colors:['#1a1a1a','#5a4535'], sizes:['S','M','L','XL'] },
+  { id:6, name:'Ghost Pant', price:189, category:'bottoms', emoji:'👖', badge:'New', desc:'Wide-leg silhouette. Pintuck front. Elastic waistband. Supreme comfort.', colors:['#1a1a1a','#444'], sizes:['28','30','32','34','36'] },
+  { id:7, name:'Arch Tee', price:89, category:'tees', emoji:'👕', badge:'', desc:'Hem arch. Elongated back. 240gsm cotton. The statement tee of the season.', colors:['#1a1a1a','#fff','#c0a080'], sizes:['XS','S','M','L','XL'] },
+  { id:8, name:'Spectre Coach', price:299, category:'jackets', emoji:'🧣', badge:'Limited', desc:'Nylon shell coach jacket. Embroidered branding. Snapped collar.', colors:['#1a1a1a','#2a1a0a'], sizes:['S','M','L','XL'] },
+];
+
+let cart = [];
+let currentProduct = null;
+let menuOpen = false;
+
+// ============================= LOADER =============================
+window.addEventListener('load', () => {
+  let pct = 0;
+  const pctEl = document.getElementById('loader-pct');
+  const interval = setInterval(() => {
+    pct += Math.floor(Math.random() * 15) + 5;
+    if (pct >= 100) {
+      pct = 100;
+      clearInterval(interval);
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        initPage();
+      }, 400);
+    }
+    pctEl.textContent = pct + '%';
+  }, 180);
+});
+
+function initPage() {
+  renderHomeProducts();
+  renderShopGrid(products);
+  initCountdown();
+  initScrollReveal();
+}
+
+// ============================= CURSOR =============================
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let cx = 0, cy = 0;
+document.addEventListener('mousemove', e => {
+  cx = e.clientX; cy = e.clientY;
+  cursor.style.left = cx + 'px';
+  cursor.style.top = cy + 'px';
+  cursorRing.style.left = cx + 'px';
+  cursorRing.style.top = cy + 'px';
+});
+document.addEventListener('mousedown', () => {
+  cursor.style.transform = 'translate(-50%,-50%) scale(0.6)';
+  cursorRing.style.transform = 'translate(-50%,-50%) scale(0.8)';
+});
+document.addEventListener('mouseup', () => {
+  cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+  cursorRing.style.transform = 'translate(-50%,-50%) scale(1)';
+});
+document.querySelectorAll('a,button,.product-card,.lookbook-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    cursorRing.style.width = '50px'; cursorRing.style.height = '50px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    cursorRing.style.width = '36px'; cursorRing.style.height = '36px';
+  });
+});
+
+// ============================= NAVBAR =============================
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ============================= PAGE ROUTING =============================
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(pageId);
+  if (el) {
+    el.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(initScrollReveal, 100);
+  }
+  // Special init
+  if (pageId === 'cart-page') renderCart();
+}
+
+// ============================= SCROLL REVEAL =============================
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+}
+
+// ============================= PRODUCTS RENDER =============================
+function productCardHTML(p, onclick='') {
+  const badge = p.badge ? `<div class="product-badge">${p.badge}</div>` : '';
+  const click = onclick || `openProduct(${p.id})`;
+  return `
+    <div class="product-card reveal" onclick="${click}" style="cursor:none">
+      <div class="product-img-wrap">
+        ${badge}
+        <div class="product-img-placeholder">
+          <div class="prod-art">${productArtSVG(p)}</div>
+        </div>
+        <div class="product-overlay">
+          <button class="quick-view-btn" onclick="event.stopPropagation();openQuickView(${p.id})">Quick View</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">$${p.price}</div>
+        <div class="product-sizes">
+          ${p.sizes.slice(0,4).map(s=>`<span class="size-dot">${s}</span>`).join('')}
+        </div>
+        <button class="add-cart-btn" onclick="event.stopPropagation();addToCart(${p.id},'M')">Add to Cart</button>
+      </div>
+    </div>
+  `;
+}
+
+function productArtSVG(p) {
+  const arts = {
+    1: `<svg width="120" height="160" viewBox="0 0 120 160"><path d="M30 40 C15 40 5 50 5 60 L0 100 L20 100 L25 75 L25 150 L95 150 L95 75 L100 100 L120 100 L115 60 C115 50 105 40 90 40 L80 25 C80 25 75 50 60 50 C45 50 40 25 40 25 Z" fill="#1e1e1e" stroke="#D4AF37" stroke-width="0.8"/><text x="60" y="105" font-family="Poppins" font-size="6" fill="#D4AF37" text-anchor="middle" letter-spacing="3">SHADOW</text></svg>`,
+    2: `<svg width="120" height="140" viewBox="0 0 120 140"><rect x="20" y="30" width="80" height="90" rx="3" fill="#1e1e1e" stroke="#444" stroke-width="0.8"/><line x1="20" y1="60" x2="5" y2="90" stroke="#1e1e1e" stroke-width="22" stroke-linecap="round"/><line x1="100" y1="60" x2="115" y2="90" stroke="#1e1e1e" stroke-width="22" stroke-linecap="round"/><text x="60" y="80" font-family="Poppins" font-size="6" fill="#D4AF37" text-anchor="middle" letter-spacing="3">CORE</text></svg>`,
+    3: `<svg width="120" height="160" viewBox="0 0 120 160"><path d="M25 40 L10 70 L5 140 L115 140 L110 70 L95 40 L85 80 C85 105 35 105 35 80Z" fill="#1e1e1e" stroke="#555" stroke-width="0.8"/><line x1="10" y1="70" x2="2" y2="130" stroke="#1e1e1e" stroke-width="14" stroke-linecap="round"/><line x1="110" y1="70" x2="118" y2="130" stroke="#1e1e1e" stroke-width="14" stroke-linecap="round"/><text x="60" y="115" font-family="Poppins" font-size="5" fill="#D4AF37" text-anchor="middle" letter-spacing="3">PHANTOM</text></svg>`,
+    4: `<svg width="100" height="160" viewBox="0 0 100 160"><path d="M15 30 L5 150 L45 150 L50 90 L55 150 L95 150 L85 30Z" fill="#1e1e1e" stroke="#444" stroke-width="0.8"/><rect x="5" y="80" width="35" height="18" rx="2" fill="#252525" stroke="#333" stroke-width="0.5"/><rect x="60" y="80" width="35" height="18" rx="2" fill="#252525" stroke="#333" stroke-width="0.5"/></svg>`,
+    5: `<svg width="120" height="150" viewBox="0 0 120 150"><rect x="15" y="30" width="90" height="100" rx="4" fill="#1e1e1e" stroke="#333" stroke-width="0.8"/><line x1="15" y1="55" x2="0" y2="90" stroke="#1e1e1e" stroke-width="22" stroke-linecap="round"/><line x1="105" y1="55" x2="120" y2="90" stroke="#1e1e1e" stroke-width="22" stroke-linecap="round"/><text x="60" y="95" font-family="Poppins" font-size="5" fill="#D4AF37" text-anchor="middle" letter-spacing="3">VOID</text></svg>`,
+    6: `<svg width="100" height="160" viewBox="0 0 100 160"><path d="M20 30 L10 155 L45 155 L50 90 L55 155 L90 155 L80 30Z" fill="#1e1e1e" stroke="#444" stroke-width="0.8"/><line x1="20" y1="30" x2="80" y2="30" stroke="#D4AF37" stroke-width="0.5" stroke-opacity="0.5"/></svg>`,
+    7: `<svg width="120" height="140" viewBox="0 0 120 140"><path d="M20 20 L100 20 L105 90 Q60 120 15 90Z" fill="#1e1e1e" stroke="#444" stroke-width="0.8"/><line x1="20" y1="55" x2="5" y2="88" stroke="#1e1e1e" stroke-width="22" stroke-linecap="round"/><line x1="100" y1="55" x2="115" y2="88" stroke="#1e1e1e" stroke-width="22" stroke-linecap="round"/><text x="60" y="68" font-family="Poppins" font-size="6" fill="#D4AF37" text-anchor="middle" letter-spacing="3">ARCH</text></svg>`,
+    8: `<svg width="120" height="160" viewBox="0 0 120 160"><path d="M25 40 L5 80 L5 140 L115 140 L115 80 L95 40 L85 75 C85 100 35 100 35 75Z" fill="#1e1e1e" stroke="#555" stroke-width="0.8"/><line x1="5" y1="80" x2="0" y2="130" stroke="#1e1e1e" stroke-width="10" stroke-linecap="round"/><line x1="115" y1="80" x2="120" y2="130" stroke="#1e1e1e" stroke-width="10" stroke-linecap="round"/><text x="60" y="115" font-family="Poppins" font-size="5" fill="#D4AF37" text-anchor="middle" letter-spacing="2">SPECTRE</text></svg>`,
+  };
+  return arts[p.id] || `<span style="font-size:3rem">${p.emoji}</span>`;
+}
+
+function renderHomeProducts() {
+  const grid = document.getElementById('home-products');
+  grid.innerHTML = products.slice(0,4).map(p => productCardHTML(p)).join('');
+  initScrollReveal();
+}
+
+function renderShopGrid(list) {
+  const grid = document.getElementById('shop-grid');
+  grid.innerHTML = list.map(p => productCardHTML(p)).join('');
+  initScrollReveal();
+}
+
+// ============================= FILTERS =============================
+function filterShop(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = cat === 'all' ? products : products.filter(p => p.category === cat);
+  renderShopGrid(filtered);
+}
+
+function sortShop(val) {
+  let sorted = [...products];
+  if (val === 'price-asc') sorted.sort((a,b) => a.price - b.price);
+  else if (val === 'price-desc') sorted.sort((a,b) => b.price - a.price);
+  else if (val === 'popular') sorted.sort((a,b) => (b.badge?1:0) - (a.badge?1:0));
+  renderShopGrid(sorted);
+}
+
+// ============================= PRODUCT DETAIL =============================
+function openProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  currentProduct = p;
+  document.getElementById('pd-name').textContent = p.name;
+  document.getElementById('pd-price').textContent = '$' + p.price;
+  document.getElementById('pd-desc').textContent = p.desc;
+  document.getElementById('pd-main-art').innerHTML = productArtSVG(p);
+
+  // Colors
+  const colorsEl = document.getElementById('pd-colors');
+  colorsEl.innerHTML = p.colors.map((c,i) => 
+    `<div class="color-swatch ${i===0?'active':''}" style="background:${c}" onclick="selectColor(this)" data-color="${c}"></div>`
+  ).join('');
+
+  // Sizes
+  const sizesEl = document.getElementById('pd-sizes');
+  sizesEl.innerHTML = p.sizes.map((s,i) => 
+    `<button class="size-btn ${i===1?'active':''}" onclick="selectSize(this)">${s}</button>`
+  ).join('');
+
+  // Thumbs
+  const thumbs = document.getElementById('pd-thumbs');
+  const emojis = [p.emoji, '📦', '🏷️'];
+  thumbs.innerHTML = emojis.map((e,i) => 
+    `<div class="thumb ${i===0?'active':''}">${e}</div>`
+  ).join('');
+
+  // WhatsApp
+  updateWALink();
+  showPage('product');
+}
+
+function selectColor(el) {
+  document.querySelectorAll('#pd-colors .color-swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectSize(el) {
+  document.querySelectorAll('#pd-sizes .size-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  updateWALink();
+}
+
+function updateWALink() {
+  if (!currentProduct) return;
+  const size = document.querySelector('#pd-sizes .size-btn.active')?.textContent || 'M';
+  const msg = `Hello, I want to order the Zèvrae ${currentProduct.name} in size ${size}.`;
+  document.getElementById('pd-wa').href = `https://wa.me/923000000000?text=${encodeURIComponent(msg)}`;
+}
+
+function addCurrentToCart() {
+  if (!currentProduct) return;
+  const size = document.querySelector('#pd-sizes .size-btn.active')?.textContent || 'M';
+  addToCart(currentProduct.id, size);
+}
+
+// ============================= QUICK VIEW MODAL =============================
+function openQuickView(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('modal-name').textContent = p.name;
+  document.getElementById('modal-price').textContent = '$' + p.price;
+  document.getElementById('modal-img').innerHTML = productArtSVG(p);
+  const sizesEl = document.getElementById('modal-sizes');
+  sizesEl.innerHTML = p.sizes.slice(0,6).map((s,i) => 
+    `<button class="size-btn ${i===1?'active':''}" onclick="selectModalSize(this)">${s}</button>`
+  ).join('');
+  const msg = `Hello, I want to order the Zèvrae ${p.name} in size M.`;
+  document.getElementById('modal-wa').href = `https://wa.me/923000000000?text=${encodeURIComponent(msg)}`;
+  document.getElementById('quick-modal').classList.add('open');
+  window._modalProduct = p;
+}
+
+function selectModalSize(el) {
+  document.querySelectorAll('#modal-sizes .size-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('quick-modal').classList.remove('open');
+}
+
+function addToCartModal() {
+  if (!window._modalProduct) return;
+  const size = document.querySelector('#modal-sizes .size-btn.active')?.textContent || 'M';
+  addToCart(window._modalProduct.id, size);
+  closeModal();
+}
+
+document.getElementById('quick-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('quick-modal')) closeModal();
+});
+
+// ============================= CART =============================
+function addToCart(productId, size) {
+  const p = products.find(x => x.id === productId);
+  if (!p) return;
+  const existing = cart.find(item => item.id === productId && item.size === size);
+  if (existing) existing.qty++;
+  else cart.push({ ...p, size, qty: 1 });
+  updateCartCount();
+  showToast(`${p.name} added to cart ✓`);
+}
+
+function updateCartCount() {
+  const total = cart.reduce((s, item) => s + item.qty, 0);
+  document.getElementById('cart-count').textContent = total;
+}
+
+function renderCart() {
+  const totalItems = cart.reduce((s, item) => s + item.qty, 0);
+  document.getElementById('cart-item-count').textContent = `${totalItems} item${totalItems !== 1 ? 's' : ''}`;
+
+  if (cart.length === 0) {
+    document.getElementById('empty-cart-msg').style.display = 'block';
+    document.getElementById('cart-content').style.display = 'none';
+    return;
+  }
+  document.getElementById('empty-cart-msg').style.display = 'none';
+  document.getElementById('cart-content').style.display = 'block';
+
+  const listEl = document.getElementById('cart-items-list');
+  listEl.innerHTML = cart.map((item, idx) => `
+    <div class="cart-item">
+      <div class="cart-item-img">${productArtSVG(item)}</div>
+      <div>
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-meta">Size: ${item.size} · $${item.price} each</div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+        </div>
+        <button class="remove-btn" onclick="removeItem(${idx})">Remove</button>
+      </div>
+      <div class="cart-item-price">$${(item.price * item.qty)}</div>
+    </div>
+  `).join('');
+
+  const subtotal = cart.reduce((s, item) => s + item.price * item.qty, 0);
+  document.getElementById('cart-subtotal').textContent = '$' + subtotal;
+  document.getElementById('cart-total').textContent = '$' + subtotal;
+
+  // WhatsApp cart
+  const waMsg = 'Hello, I want to order:\n' + cart.map(i => `- ${i.name} (Size: ${i.size}) x${i.qty} = $${i.price * i.qty}`).join('\n') + `\n\nTotal: $${subtotal}`;
+  document.getElementById('cart-wa').href = `https://wa.me/923000000000?text=${encodeURIComponent(waMsg)}`;
+}
+
+function changeQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  updateCartCount();
+  renderCart();
+}
+
+function removeItem(idx) {
+  cart.splice(idx, 1);
+  updateCartCount();
+  renderCart();
+  showToast('Item removed from cart.');
+}
+
+function handleCheckout() {
+  showToast('Checkout coming soon! Use WhatsApp to order 🚀');
+}
+
+// ============================= COUNTDOWN =============================
+function initCountdown() {
+  const target = new Date();
+  target.setDate(target.getDate() + 3);
+  target.setHours(14, 27, 9, 0);
+
+  function update() {
+    const now = new Date();
+    let diff = Math.max(0, target - now);
+    const days = Math.floor(diff / 86400000); diff %= 86400000;
+    const hrs = Math.floor(diff / 3600000); diff %= 3600000;
+    const mins = Math.floor(diff / 60000); diff %= 60000;
+    const secs = Math.floor(diff / 1000);
+    const pad = n => String(n).padStart(2,'0');
+    const d = document.getElementById('cd-days');
+    const h = document.getElementById('cd-hrs');
+    const m = document.getElementById('cd-min');
+    const s = document.getElementById('cd-sec');
+    if (d) d.textContent = pad(days);
+    if (h) h.textContent = pad(hrs);
+    if (m) m.textContent = pad(mins);
+    if (s) s.textContent = pad(secs);
+  }
+  update();
+  setInterval(update, 1000);
+}
+
+// ============================= FORMS =============================
+function handleLogin(e) {
+  e.preventDefault();
+  let valid = true;
+  const email = document.getElementById('login-email');
+  const pass = document.getElementById('login-pass');
+  const emailErr = document.getElementById('login-email-err');
+  const passErr = document.getElementById('login-pass-err');
+  
+  emailErr.classList.remove('show'); email.classList.remove('error');
+  passErr.classList.remove('show'); pass.classList.remove('error');
+
+  if (!email.value || !/\S+@\S+\.\S+/.test(email.value)) {
+    email.classList.add('error'); emailErr.classList.add('show'); valid = false;
+  }
+  if (!pass.value || pass.value.length < 6) {
+    pass.classList.add('error'); passErr.classList.add('show'); valid = false;
+  }
+  if (valid) {
+    showToast('Login successful! Welcome back 👋');
+    setTimeout(() => showPage('home'), 1200);
+  }
+}
+
+function handleSignup(e) {
+  e.preventDefault();
+  const name = document.getElementById('su-name');
+  const email = document.getElementById('su-email');
+  const pass = document.getElementById('su-pass');
+  const confirm = document.getElementById('su-confirm');
+  let valid = true;
+
+  [name, email, pass, confirm].forEach(el => { el.classList.remove('error'); });
+  ['su-name-err','su-email-err','su-pass-err','su-confirm-err'].forEach(id => {
+    document.getElementById(id).classList.remove('show');
+  });
+
+  if (!name.value.trim()) { name.classList.add('error'); document.getElementById('su-name-err').classList.add('show'); valid = false; }
+  if (!email.value || !/\S+@\S+\.\S+/.test(email.value)) { email.classList.add('error'); document.getElementById('su-email-err').classList.add('show'); valid = false; }
+  if (!pass.value || pass.value.length < 8) { pass.classList.add('error'); document.getElementById('su-pass-err').classList.add('show'); valid = false; }
+  if (pass.value !== confirm.value) { confirm.classList.add('error'); document.getElementById('su-confirm-err').classList.add('show'); valid = false; }
+
+  if (valid) {
+    showToast('Account created! Welcome to ZÈVRAE 🖤');
+    setTimeout(() => showPage('home'), 1200);
+  }
+}
+
+function handleNewsletter(e) {
+  e.preventDefault();
+  e.target.reset();
+  showToast('You\'re in the club. Welcome 🖤');
+}
+
+function handleContact(e) {
+  e.preventDefault();
+  e.target.reset();
+  showToast('Message sent! We\'ll reply within 24 hours.');
+}
+
+// ============================= TOAST =============================
+function showToast(msg) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  container.appendChild(toast);
+  requestAnimationFrame(() => { requestAnimationFrame(() => toast.classList.add('show')); });
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 400);
+  }, 3000);
+}
+
+// ============================= MOBILE MENU =============================
+function toggleMenu() {
+  menuOpen = !menuOpen;
+  document.getElementById('mobile-menu').classList.toggle('open', menuOpen);
+}
+
+// ============================= SIZE/COLOR INTERACTIONS =============================
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('size-dot')) {
+    const parent = e.target.closest('.product-card');
+    parent.querySelectorAll('.size-dot').forEach(d => d.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+});
+
+// ============================= DRONE CHECKOUT BUTTON =============================
+(function() {
+  const demo = document.getElementById('droneDemo');
+  if (!demo) return;
+  let processing = false;
+  demo.addEventListener('click', () => {
+    if (processing) return;
+    processing = true;
+    let reverting = false;
+    const $end = document.createElement('div');
+    $end.style.cssText = 'position:absolute;opacity:1;transition:opacity 6.1s;pointer-events:none;';
+    demo.appendChild($end);
+    void $end.offsetTop;
+    demo.classList.add('s--processing');
+    $end.style.opacity = '0';
+    $end.addEventListener('transitionend', () => {
+      if (reverting) return;
+      reverting = true;
+      demo.classList.add('s--reverting');
+    });
+    setTimeout(() => {
+      if (demo.contains($end)) demo.removeChild($end);
+      demo.classList.remove('s--processing', 's--reverting');
+      processing = false;
+    }, 10000);
+  });
+})();
+</script>
+</body>
+</html>
